@@ -7,9 +7,10 @@ charger l'artefact qu'il produit.
 """
 
 import argparse
+from dataclasses import asdict
 from pathlib import Path
 
-from co2.modele import entrainer, sauvegarder
+from co2.modele import PARAMETRES, entrainer, sauvegarder
 from co2.preparation import charger, preparer
 
 
@@ -18,7 +19,9 @@ def main() -> None:
     parseur.add_argument("csv", type=Path, help="chemin du fichier ADEME")
     parseur.add_argument("--energ", default="ES", help="motorisation (GO ou ES)")
     parseur.add_argument("--sortie", type=Path, default=Path("models/co2.joblib"))
-    parseur.add_argument("--experience", help="Nom de l'expérience MLflow ; si absent, rien n'est enregistré.")
+    parseur.add_argument(
+        "--experience", help="Expérience MLflow (sinon, aucun enregistrement)"
+    )
     args = parseur.parse_args()
 
     donnees = preparer(charger(args.csv), args.energ)
@@ -31,6 +34,14 @@ def main() -> None:
 
     chemin = sauvegarder(artefact, args.sortie)
     print(f"Modele ecrit dans {chemin}")
+
+    if args.experience:
+        import mlflow
+
+        mlflow.set_experiment(args.experience)
+        with mlflow.start_run():
+            mlflow.log_params(PARAMETRES)
+            mlflow.log_metrics(asdict(artefact.metriques))
 
 
 if __name__ == "__main__":

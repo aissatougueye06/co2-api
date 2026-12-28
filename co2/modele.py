@@ -31,6 +31,14 @@ from sklearn.preprocessing import OrdinalEncoder
 CIBLE = "co2_mixte"
 CARACTERISTIQUES = ["masse_ordma_min", "puiss_max", "typ_boite_nb_rapp"]
 NUMERIQUES = ["masse_ordma_min", "puiss_max"]
+PARAMETRES = {
+    "learning_rate": 0.1,
+    "max_iter": 600,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 3,
+    "early_stopping": False,
+    "random_state": 0,
+}
 
 
 @dataclass(frozen=True)
@@ -113,14 +121,7 @@ def construire_modele() -> Pipeline:
             ),
         ]
     )
-    estimateur = HistGradientBoostingRegressor(
-        learning_rate=0.1,
-        max_iter=600,
-        max_leaf_nodes=7,
-        min_samples_leaf=3,
-        early_stopping=False,
-        random_state=0,
-    )
+    estimateur = HistGradientBoostingRegressor(**PARAMETRES)
     return Pipeline([("preparation", preparation), ("estimateur", estimateur)])
 
 

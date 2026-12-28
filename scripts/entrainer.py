@@ -18,6 +18,7 @@ def main() -> None:
     parseur.add_argument("csv", type=Path, help="chemin du fichier ADEME")
     parseur.add_argument("--energ", default="ES", help="motorisation (GO ou ES)")
     parseur.add_argument("--sortie", type=Path, default=Path("models/co2.joblib"))
+    parseur.add_argument("--experience", help="Nom de l'expérience MLflow ; si absent, rien n'est enregistré.")
     args = parseur.parse_args()
 
     donnees = preparer(charger(args.csv), args.energ)

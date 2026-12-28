@@ -22,3 +22,6 @@ notebooks/
 .DS_Store
 Dockerfile
 .dockerignore
+
+mlflow.db
+mlruns/

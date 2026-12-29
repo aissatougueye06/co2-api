@@ -50,7 +50,7 @@ def main() -> None:
                     "random_state_split": RANDOM_STATE_SPLIT,
                 }
             )
-            (mlflow.log_metrics(asdict(artefact.metriques)),)
+            mlflow.log_metrics(asdict(artefact.metriques))
 
 
 if __name__ == "__main__":

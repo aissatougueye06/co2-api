@@ -39,6 +39,8 @@ PARAMETRES = {
     "early_stopping": False,
     "random_state": 0,
 }
+TEST_SIZE = 0.2
+RANDOM_STATE_SPLIT = 0
 
 
 @dataclass(frozen=True)
@@ -92,12 +94,10 @@ def configuration(X: pd.DataFrame) -> pd.Series:
     return X[CARACTERISTIQUES].astype(str).agg("|".join, axis=1)
 
 
-def decouper(
-    d: pd.DataFrame, test_size: float = 0.2, random_state: int = 0
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def decouper(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Sépare entraînement et test sans qu'une configuration soit des deux côtés."""
     separateur = GroupShuffleSplit(
-        n_splits=1, test_size=test_size, random_state=random_state
+        n_splits=1, test_size=TEST_SIZE, random_state=RANDOM_STATE_SPLIT
     )
     idx_tr, idx_te = next(separateur.split(d, groups=configuration(d)))
     return d.iloc[idx_tr], d.iloc[idx_te]
@@ -125,9 +125,7 @@ def construire_modele() -> Pipeline:
     return Pipeline([("preparation", preparation), ("estimateur", estimateur)])
 
 
-def entrainer(
-    d: pd.DataFrame, test_size: float = 0.2, random_state: int = 0
-) -> Artefact:
+def entrainer(d: pd.DataFrame) -> Artefact:
     """Mesure le modèle sur des configurations inédites, puis le réentraîne sur tout.
 
     Les métriques viennent d'un modèle entraîné sur une partie des données et
@@ -139,7 +137,7 @@ def entrainer(
     if manquantes:
         raise ValueError(f"Colonnes absentes du jeu de données : {sorted(manquantes)}")
 
-    d_tr, d_te = decouper(d, test_size, random_state)
+    d_tr, d_te = decouper(d)
     mesure = construire_modele().fit(d_tr[CARACTERISTIQUES], d_tr[CIBLE])
     prediction = mesure.predict(d_te[CARACTERISTIQUES])
     naive = np.full(len(d_te), d_tr[CIBLE].mean())

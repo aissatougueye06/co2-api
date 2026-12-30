@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 # Ressource ADEME sur data.gouv.fr : une archive ZIP contenant un seul CSV
-# (édition 40, mars 2015, séparateur « ; », encodage ISO-8859-1).
+# (édition 40, mars 2015, séparateur « ; », encodage CP1252).
 URL_ADEME_2015 = (
     "https://www.data.gouv.fr/api/1/datasets/r/bc42c2e3-d24c-4499-a966-d35656c6cfc1"
 )

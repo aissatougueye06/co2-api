@@ -115,6 +115,11 @@ Deux choix conditionnent la mesure :
   20 % des configurations ; le modèle livré est ensuite réentraîné sur toutes les
   données, avec les mêmes hyperparamètres.
 
+**La MAE de 8,59 g/km est optimiste.** Elle dépend du découpage : sur cinq graines
+(0 à 4), la moyenne est de 9,56 g/km, avec un écart-type de 0,91. La graine par
+défaut (0) se trouve être la plus favorable des cinq. Mieux vaut donc retenir une
+erreur d'environ 9,6 g/km. Le modèle livré, lui, ne dépend pas de la graine.
+
 L'artefact sérialisé contient le modèle, ses métriques et son domaine de validité.
 
 
@@ -143,6 +148,7 @@ Pour comparer les entraînements en local :
 ```bash
 mlflow ui --port 5001
 ```
+
 Dans l'interface, choisir **Model training** : la vue « GenAI » n'affiche pas ces
 entraînements.
 

@@ -23,6 +23,7 @@ première requête peut prendre une minute.*
 - [x] Intégration continue (GitHub Actions)
 - [x] Déploiement continu (Render, après CI verte)
 - [x] Modèle HistGradientBoosting, évalué sur des configurations inédites
+- [x] Suivi des entraînements (MLflow, optionnel)
 
 
 ## Installation
@@ -86,7 +87,7 @@ laisser en place.
 
 - Source : [archive ZIP](https://www.data.gouv.fr/api/1/datasets/r/bc42c2e3-d24c-4499-a966-d35656c6cfc1)
   du jeu de données [« Emissions de CO2 et de polluants des véhicules commercialisés en France »](https://www.data.gouv.fr/datasets/emissions-de-co2-et-de-polluants-des-vehicules-commercialises-en-france)
-- Format : CSV, séparateur `;`, encodage ISO-8859-1
+- Format : CSV, séparateur `;`, encodage CP1252
 - SHA-256 du CSV extrait (pas de l'archive) :
   `06c6c0c765498f491b1b9921f85589a488083dbb5a62db3e5d685d2719442f2b`
 
@@ -114,7 +115,45 @@ Deux choix conditionnent la mesure :
   20 % des configurations ; le modèle livré est ensuite réentraîné sur toutes les
   données, avec les mêmes hyperparamètres.
 
+**La MAE de 8,59 g/km est optimiste.** Elle dépend du découpage : sur cinq graines
+(0 à 4), la moyenne est de 9,56 g/km, avec un écart-type de 0,91. La graine par
+défaut (0) se trouve être la plus favorable des cinq. Mieux vaut donc retenir une
+erreur d'environ 9,6 g/km. Le modèle livré, lui, ne dépend pas de la graine.
+
 L'artefact sérialisé contient le modèle, ses métriques et son domaine de validité.
+
+
+## Suivi MLflow
+
+MLflow garde une trace de chaque entraînement : réglages, métriques, empreinte
+des données et versions des bibliothèques. Il est déclaré en dépendance
+optionnelle pour ne pas alourdir l'image Docker.
+
+```bash
+pip install -e ".[suivi]"
+```
+
+Pour enregistrer un essai :
+
+```bash
+python scripts/entrainer.py data/vehicules.csv --max-iter 200 \
+  --experience co2-essence --sortie /tmp/essai.joblib
+```
+
+**Attention** : sans `--sortie`, l'essai remplace `models/co2.joblib`, le modèle
+que charge l'API.
+
+Pour comparer les entraînements en local :
+
+```bash
+mlflow ui --port 5001
+```
+
+Dans l'interface, choisir **Model training** : la vue « GenAI » n'affiche pas ces
+entraînements.
+
+`--random-state-split` change le jeu de test : ne comparer des réglages qu'à
+graine identique.
 
 
 ## Lancer l'API
